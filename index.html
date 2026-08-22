@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nuestro Refugio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Lexend", "sans-serif"],
+              display: ["Lexend", "sans-serif"],
+            },
+            colors: {
+              m3: {
+                primary: "#8A2052",
+                onPrimary: "#FFFFFF",
+                primaryContainer: "#FFD9E2",
+                onPrimaryContainer: "#3A001D",
+                secondary: "#5C5D72",
+                onSecondary: "#FFFFFF",
+                secondaryContainer: "#E1E0F9",
+                onSecondaryContainer: "#191A2C",
+                tertiary: "#77536D",
+                onTertiary: "#FFFFFF",
+                tertiaryContainer: "#FFD7F1",
+                onTertiaryContainer: "#2D1228",
+                surface: "#FFFBFF",
+                onSurface: "#1C1B1F",
+                surfaceVariant: "#F4EFF4",
+                onSurfaceVariant: "#49454F",
+                outline: "#79747E",
+                surfaceContainerLow: "#F7F2F7",
+                surfaceContainer: "#F1ECF1",
+              },
+            },
+            borderRadius: {
+              "m3-sm": "8px",
+              m3: "24px",
+              "m3-lg": "32px",
+            },
+            boxShadow: {
+              "m3-1":
+                "0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 1px 3px 1px rgba(0, 0, 0, 0.15)",
+              "m3-2":
+                "0px 1px 2px 0px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      @font-face {
+        font-family: "Lexend";
+        src: url("fonts/Lexend.ttf") format("truetype");
+      }
+
+      /* Bloqueamos el scroll general del body para manejarlo por secciones */
+      body {
+        background-color: #fffbff;
+        color: #1c1b1f;
+        -webkit-tap-highlight-color: transparent;
+        background-image: url("image_125dc5.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        overflow: hidden; /* Evita scrollear fuera de la sección activa */
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .animate-fade-in {
+        opacity: 0;
+        animation: fadeInUp 0.8s cubic-bezier(0.2, 0, 0, 1) forwards;
+      }
+
+      .animate-fade-simple {
+        animation: fadeIn 0.8s ease-in-out forwards;
+      }
+
+      /* Estilos para el scrollbar de las secciones individuales */
+      .section-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+      .section-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .section-scroll::-webkit-scrollbar-thumb {
+        background: #e1e0f9;
+        border-radius: 10px;
+      }
+
+      /* Las secciones ocuparán toda la pantalla y tendrán su propio scroll interno */
+      .page-section {
+        display: none;
+        height: 100vh;
+        overflow-y: auto;
+        padding-top: 80px; /* Espacio para el header fijo */
+        padding-bottom: 120px; /* Espacio para el botón final */
+      }
+
+      .page-section.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body
+    class="font-sans selection:bg-m3-primaryContainer selection:text-m3-onPrimaryContainer relative h-screen w-screen"
+  >
+    <!-- Etiquetas de audio ocultas para cada sección. 
+         Asegúrate de colocar tus archivos MP3 en una carpeta llamada 'music' -->
+    <audio id="audio-intro" src="music/intro.mp3" loop></audio>
+    <audio id="audio-dominicana" src="music/dominicana.mp3" loop></audio>
+    <audio id="audio-sanandres" src="music/sanandres.mp3" loop></audio>
+    <audio id="audio-ushuaia" src="music/ushuaia.mp3" loop></audio>
+    <audio id="audio-compromiso" src="music/compromiso.mp3" loop></audio>
+
+    <div
+      class="absolute inset-0 bg-white/65 backdrop-blur-[4px] z-0 pointer-events-none"
+    ></div>
+
+    <!-- Pantalla de inicio para permitir el autoplay del audio -->
+    <div
+      id="welcome-screen"
+      class="fixed inset-0 z-[100] bg-m3-surface/95 backdrop-blur-md flex flex-col items-center justify-center p-6 transition-opacity duration-700"
+    >
+      <div
+        class="bg-m3-primaryContainer w-24 h-24 rounded-full flex items-center justify-center mb-8 shadow-m3-2 animate-bounce"
+      >
+        <span class="material-symbols-rounded text-m3-primary text-5xl"
+          >favorite</span
+        >
+      </div>
+      <h2
+        class="font-display text-4xl md:text-5xl font-bold text-m3-onSurface text-center mb-4"
+      >
+        Nuestro Viaje
+      </h2>
+      <p class="text-lg text-m3-onSurfaceVariant text-center mb-12 max-w-md">
+        Una colección de nuestros mejores momentos, con la música que nos
+        acompañó.
+      </p>
+
+      <button
+        onclick="startJourney()"
+        class="bg-m3-primary text-m3-onPrimary px-8 py-4 rounded-full font-display text-xl shadow-m3-2 hover:shadow-lg hover:-translate-y-1 active:scale-95 transition-all flex items-center gap-3"
+      >
+        Comenzar recorrido
+        <span class="material-symbols-rounded">play_arrow</span>
+      </button>
+    </div>
+
+    <header
+      class="fixed top-0 w-full z-50 bg-white/50 backdrop-blur-xl text-m3-onSurface px-4 py-4 flex items-center justify-center border-b border-m3-surfaceVariant/30 shadow-sm transition-all"
+    >
+      <h1
+        class="text-2xl font-display font-bold tracking-widest text-m3-primary"
+      >
+        WiLovCa
+      </h1>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL: Cada section.page-section es una "pantalla" separada -->
+    <main class="relative z-10 w-full h-full">
+      <!-- SECCIÓN 0: INTRO -->
+      <section
+        id="section-0"
+        class="page-section section-scroll active max-w-5xl mx-auto px-4 md:px-6"
+      >
+        <div
+          class="animate-fade-in relative overflow-hidden rounded-[32px] bg-white/85 backdrop-blur-xl p-8 md:p-14 text-center shadow-m3-1 border border-white mt-4"
+        >
+          <div
+            class="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-gradient-to-r from-m3-primaryContainer to-m3-tertiaryContainer text-m3-primary text-sm md:text-base font-medium mb-8 shadow-sm border border-white/50"
+          >
+            <span class="material-symbols-rounded text-[20px]"
+              ><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#8a2052"><path d="M289-329q-29-29-29-71t29-71q29-29 71-29t71 29q29 29 29 71t-29 71q-29 29-71 29t-71-29ZM200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z"/></svg>
+            </span>
+            <span class="tracking-[0.2em] font-semibold">2026-07-18</span>
+          </div>
+
+          <h2
+            class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-m3-onSurface leading-tight mb-6"
+          >
+            Respire, mi amor.<br />
+            <span
+              class="text-transparent bg-clip-text bg-gradient-to-r from-m3-primary to-m3-tertiary"
+              >Está a salvo conmigo.</span
+            >
+          </h2>
+
+          <p
+            class="text-lg md:text-xl text-m3-onSurfaceVariant max-w-3xl mx-auto leading-relaxed"
+          >
+            El mundo puede ser un lugar ruidoso, pero nuestro amor es ese
+            refugio tranquilo y constante. Exactamente como la inmensa paz que
+            encontramos en el fin del mundo. No importa a dónde vayamos, mi
+            hogar siempre será a su lado. La amo muchooo espero le guste es un detalle por nuestro primer mes de comprometidooooos!!!!
+          </p>
+        </div>
+
+        <!-- Botón para pasar a la siguiente sección -->
+        <div
+          class="flex justify-center mt-12 animate-fade-in"
+          style="animation-delay: 500ms"
+        >
+          <button
+            onclick="goToSection(1)"
+            class="group flex flex-col items-center gap-2 text-m3-primary hover:text-m3-tertiary transition-colors"
+          >
+            <span class="font-display text-lg font-medium"
+              >Ver nuestro primer destino</span
+            >
+            <div
+              class="w-14 h-14 bg-m3-primaryContainer rounded-full flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:translate-y-1 transition-all"
+            >
+              <span class="material-symbols-rounded text-3xl animate-pulse"
+                >arrow_downward</span
+              >
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 1: REPÚBLICA DOMINICANA -->
+      <section
+        id="section-1"
+        class="page-section section-scroll max-w-5xl mx-auto px-4 md:px-6"
+      >
+        <div class="flex items-center gap-4 mb-8">
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-r from-transparent to-m3-primary/30"
+          ></div>
+          <h3
+            class="font-display text-3xl md:text-4xl font-bold text-m3-primary flex items-center gap-3"
+          >
+            <span class="material-symbols-rounded text-4xl"><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#8a2052"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q78 0 147.67 28.17 69.66 28.16 123.33 77.16t87.33 116q33.67 67 40 144.67-16.66-9.67-34.33-16.33-17.67-6.67-36.67-11-15.66-85-69.16-151t-133.5-99V-774q0 34.33-23.84 59.5-23.83 25.17-58.16 25.17H438v84.66q0 17-12.83 28.17-12.84 11.17-29.84 11.17h-82V-480H598q-31 31.33-47.83 71.33-16.84 40-16.84 84.67 0 76 31.34 117.33 31.33 41.34 79 91.67Q605-97.67 564-88.83 523-80 480-80Zm-42-68v-80.67q-34.33 0-58.17-25.16Q356-279 356-313.33V-356L155.33-556.67q-4.33 19.34-6.5 38.34-2.16 19-2.16 38.33 0 127 82.83 222T438-148Zm364.5-129.5Q820-295 820-320t-17-42.5Q786-380 761-380q-26 0-43.5 17.5T700-320q0 25 17.5 42.5T760-260q25 0 42.5-17.5ZM760-80q-3 0-16-11l-4-7q-22-38-55.5-67.5T627-232q-14-20-20.5-43.5T600-324q0-66 47-111t113-45q66 0 113 45t47 111q0 25-6.5 48.5T893-232q-24 37-57.5 66.5T780-98l-4 7q-2 5-6.5 8t-9.5 3Z"/></svg></span>
+            República Dominicana
+          </h3>
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-l from-transparent to-m3-primary/30"
+          ></div>
+        </div>
+
+        <!-- 2 Cards de la sección -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <article
+            class="bg-white/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-secondaryContainer text-m3-onSecondaryContainer w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl">light_mode</span>
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onSurface mb-3"
+              >
+                El calor del Caribe
+              </h4>
+              <p class="text-m3-onSurfaceVariant leading-relaxed text-lg">
+                Bajo el sol radiante y la brisa cálida, comenzamos a dibujar
+                nuestras primeras grandes memorias. El mar turquesa fue testigo
+                de nuestras sonrisas.
+              </p>
+            </div>
+          </article>
+          <article
+            class="bg-m3-primaryContainer/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-surface text-m3-primary w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl">local_bar</span>
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onPrimaryContainer mb-3"
+              >
+                Nuestro paraíso
+              </h4>
+              <p class="text-m3-onPrimaryContainer/90 leading-relaxed text-lg">
+                Descubrimos que cualquier lugar del mundo se convierte en un
+                paraíso si estamos juntos. Esa tranquilidad es la que quiero
+                darle cada día. Este es uno de mis viajes favoritos y más especiales, porque fue el primero que hicimos juntos y me hizo darme cuenta de que quiero viajar con usted toda la vida.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Galería generada por JS -->
+        <div
+          id="gallery-dominicana"
+          class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-8 mb-16"
+        ></div>
+
+        <!-- Botón para pasar a la siguiente sección -->
+        <div class="flex justify-center pb-12">
+          <button
+            onclick="goToSection(2)"
+            class="group flex flex-col items-center gap-2 text-m3-primary hover:text-m3-tertiary transition-colors"
+          >
+            <span class="font-display text-lg font-medium"
+              >Siguiente parada: San Andrés</span
+            >
+            <div
+              class="w-14 h-14 bg-m3-primaryContainer rounded-full flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:translate-y-1 transition-all"
+            >
+              <span class="material-symbols-rounded text-3xl animate-pulse"
+                >arrow_downward</span
+              >
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: SAN ANDRÉS -->
+      <section
+        id="section-2"
+        class="page-section section-scroll max-w-5xl mx-auto px-4 md:px-6"
+      >
+        <div class="flex items-center gap-4 mb-8">
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-r from-transparent to-m3-primary/30"
+          ></div>
+          <h3
+            class="font-display text-3xl md:text-4xl font-bold text-m3-primary flex items-center gap-3"
+          >
+            <span class="material-symbols-rounded text-4xl"><svg xmlns="http://www.w3.org/2000/svg" height="40px" viewBox="0 -960 960 960" width="40px" fill="#8a2052"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q78 0 147.67 28.17 69.66 28.16 123.33 77.16t87.33 116q33.67 67 40 144.67-16.66-9.67-34.33-16.33-17.67-6.67-36.67-11-15.66-85-69.16-151t-133.5-99V-774q0 34.33-23.84 59.5-23.83 25.17-58.16 25.17H438v84.66q0 17-12.83 28.17-12.84 11.17-29.84 11.17h-82V-480H598q-31 31.33-47.83 71.33-16.84 40-16.84 84.67 0 76 31.34 117.33 31.33 41.34 79 91.67Q605-97.67 564-88.83 523-80 480-80Zm-42-68v-80.67q-34.33 0-58.17-25.16Q356-279 356-313.33V-356L155.33-556.67q-4.33 19.34-6.5 38.34-2.16 19-2.16 38.33 0 127 82.83 222T438-148Zm364.5-129.5Q820-295 820-320t-17-42.5Q786-380 761-380q-26 0-43.5 17.5T700-320q0 25 17.5 42.5T760-260q25 0 42.5-17.5ZM760-80q-3 0-16-11l-4-7q-22-38-55.5-67.5T627-232q-14-20-20.5-43.5T600-324q0-66 47-111t113-45q66 0 113 45t47 111q0 25-6.5 48.5T893-232q-24 37-57.5 66.5T780-98l-4 7q-2 5-6.5 8t-9.5 3Z"/></svg></span>
+            San Andrés
+          </h3>
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-l from-transparent to-m3-primary/30"
+          ></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <article
+            class="bg-white/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-secondaryContainer text-m3-onSecondaryContainer w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl">water</span>
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onSurface mb-3"
+              >
+                Mar de 7 colores
+              </h4>
+              <p class="text-m3-onSurfaceVariant leading-relaxed text-lg">
+                Colombia nos regaló aventuras inolvidables y la certeza de que
+                somos el mejor equipo perdiéndonos en los infinitos tonos azules
+                del mar.
+              </p>
+            </div>
+          </article>
+          <article
+            class="bg-m3-primaryContainer/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-surface text-m3-primary w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl">music_note</span>
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onPrimaryContainer mb-3"
+              >
+                Alegría isleña
+              </h4>
+              <p class="text-m3-onPrimaryContainer/90 leading-relaxed text-lg">
+                En medio de toda esa alegría vibrante, la música y las risas, mi
+                parte favorita siempre fue mirarla a los ojos y ver lo
+                inmensamente feliz que es. Este fue nuestro primer viaje solitos como adultos responsables y fue increible nos divertimos muchos, gracias a usted conocí el D'cameron Aquarium que hace 4 años atrás solo era un sueño que parecia imposible de llegar, gracias por todo la amooo muchooo amochitoo.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div
+          id="gallery-san_andres"
+          class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-8 mb-16"
+        ></div>
+
+        <div class="flex justify-center pb-12">
+          <button
+            onclick="goToSection(3)"
+            class="group flex flex-col items-center gap-2 text-m3-primary hover:text-m3-tertiary transition-colors"
+          >
+            <span class="font-display text-lg font-medium"
+              >Siguiente parada: Ushuaia</span
+            >
+            <div
+              class="w-14 h-14 bg-m3-primaryContainer rounded-full flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:translate-y-1 transition-all"
+            >
+              <span class="material-symbols-rounded text-3xl animate-pulse"
+                >arrow_downward</span
+              >
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: USHUAIA -->
+      <section
+        id="section-3"
+        class="page-section section-scroll max-w-5xl mx-auto px-4 md:px-6"
+      >
+        <div class="flex items-center gap-4 mb-8">
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-r from-transparent to-m3-primary/30"
+          ></div>
+          <h3
+            class="font-display text-3xl md:text-4xl font-bold text-m3-primary flex items-center gap-3"
+          >
+            <span class="material-symbols-rounded text-4xl">ac_unit</span>
+            Ushuaia
+          </h3>
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-l from-transparent to-m3-primary/30"
+          ></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <article
+            class="bg-white/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-secondaryContainer text-m3-onSecondaryContainer w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl">landscape</span>
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onSurface mb-3"
+              >
+                La magia de Ushuaia
+              </h4>
+              <p class="text-m3-onSurfaceVariant leading-relaxed text-lg">
+                ¿Recuerda el frío cortante del viento y el calor de nuestras
+                manos entrelazadas? Ese viaje al fin del mundo no fue un
+                destino, fue nuestra mayor promesa.
+              </p>
+            </div>
+          </article>
+          <article
+            class="bg-m3-primaryContainer/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-surface text-m3-primary w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl"
+                >volunteer_activism</span
+              >
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onPrimaryContainer mb-3"
+              >
+                Cuenta conmigo
+              </h4>
+              <p class="text-m3-onPrimaryContainer/90 leading-relaxed text-lg">
+                No tiene que ser fuerte todo el tiempo. En Argentina
+                descubrimos nuevos caminos juntos, y en esta vida, yo seré su
+                compañero de ruta incondicional. La amo muchisimo y quiero que sepa que siempre puede contar conmigo para todo, para lo bueno y para lo malo, para lo facil y para lo dificil, para lo que sea que la vida nos depare, yo siempre estare a su lado.
+                Estaba nervioso porque este no sería un simple viaje, sino una aventura que nos pondría a prueba. y donde iba a pedirle que sea mi compañera de vida para siempre.
+                Aún recuerdo cuando nos perdimos en el bosque y tuvimos que buscar el camino de regreso, pero lo hicimos juntos y eso hizo que la aventura fuera aún más especial. Gracias por ser mi compañera de vida y de viaje.
+                La amooo muchoooo amor y disculpeme por a veces no entender su sentimientos y no ser el mejor en demostrarle lo que siento, pero quiero que sepa que la amo con todo mi corazon y que siempre estare a su lado para apoyarla en todo lo que necesite.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div
+          id="gallery-ushuaia"
+          class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-8 mb-16"
+        ></div>
+
+        <div class="flex justify-center pb-12">
+          <button
+            onclick="goToSection(4)"
+            class="group flex flex-col items-center gap-2 text-m3-primary hover:text-m3-tertiary transition-colors"
+          >
+            <span class="font-display text-lg font-medium"
+              >Nuestra mayor aventura</span
+            >
+            <div
+              class="w-14 h-14 bg-m3-primaryContainer rounded-full flex items-center justify-center shadow-sm group-hover:shadow-md group-hover:translate-y-1 transition-all"
+            >
+              <span class="material-symbols-rounded text-3xl animate-pulse"
+                >arrow_downward</span
+              >
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: COMPROMISO -->
+      <section
+        id="section-4"
+        class="page-section section-scroll max-w-5xl mx-auto px-4 md:px-6"
+      >
+        <div class="flex items-center gap-4 mb-8">
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-r from-transparent to-m3-primary/30"
+          ></div>
+          <h3
+            class="font-display text-3xl md:text-4xl font-bold text-m3-primary flex items-center gap-3"
+          >
+            <span class="material-symbols-rounded text-4xl">diamond</span>
+            Aventura de Compromiso
+          </h3>
+          <div
+            class="h-[2px] flex-1 bg-gradient-to-l from-transparent to-m3-primary/30"
+          ></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <article
+            class="bg-white/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-secondaryContainer text-m3-onSecondaryContainer w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl">favorite</span>
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onSurface mb-3"
+              >
+                El Sí más hermoso
+              </h4>
+              <p class="text-m3-onSurfaceVariant leading-relaxed text-lg">
+                De todos los lugares del mundo, mi destino favorito siempre será
+                a su lado. Este momento marcó el inicio oficial del resto de
+                nuestras vidas.
+              </p>
+            </div>
+          </article>
+          <article
+            class="bg-m3-primaryContainer/80 backdrop-blur-md rounded-[28px] p-6 md:p-8 flex flex-col gap-4 relative overflow-hidden shadow-sm border border-white"
+          >
+            <div
+              class="bg-m3-surface text-m3-primary w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm"
+            >
+              <span class="material-symbols-rounded text-3xl"
+                >all_inclusive</span
+              >
+            </div>
+            <div>
+              <h4
+                class="font-display text-2xl font-semibold text-m3-onPrimaryContainer mb-3"
+              >
+                Para siempre
+              </h4>
+              <p class="text-m3-onPrimaryContainer/90 leading-relaxed text-lg">
+                Quiero ser du refugio y du compañero en cada aventura por
+                siempre. Que la tranquilidad que siente hoy ls acompañe todos
+                los días de su vida conmigo. Cada vez que recuerdo la Laguna Esmeralda y el momento en que le pedí que sea mi esposa, siento una felicidad indescriptible. Gracias por decir "sí" y por hacerme el hombre más feliz del mundo.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div
+          class="mt-10 mb-16 w-full max-w-4xl mx-auto rounded-m3-lg overflow-hidden shadow-m3-2 border-4 border-white/60 bg-black/5 relative group"
+        >
+          <video
+            id="video-compromiso"
+            autoplay
+            muted
+            loop
+            playsinline
+            class="w-full h-auto aspect-video object-cover outline-none"
+          >
+            <source src="video/compromiso.mp4" type="video/mp4" />
+            Tu navegador no soporta la reproducción de video.
+          </video>
+        </div>
+
+        <div class="text-center pb-20">
+          <h4 class="font-display text-3xl text-m3-primary font-bold mb-4">
+            El viaje recién empieza
+          </h4>
+          <p class="text-m3-onSurfaceVariant text-lg max-w-2xl mx-auto mb-8">
+            La amo profundamente. Gracias por cada destino y por el infinito
+            futuro que nos espera juntos. Este recien es el inicio de nuestra historia, y no puedo esperar a escribir cada capítulo a su lado.
+          </p>
+          <!-- Botón final para volver al inicio o revelar el mensaje secreto -->
+          <button
+            onclick="goToSection(0)"
+            class="bg-m3-surfaceVariant text-m3-onSurfaceVariant px-6 py-2 rounded-full font-medium hover:bg-m3-surfaceContainerLow transition-colors border border-m3-outline/30"
+          >
+            Repetir recorrido hacia el fin del mundo
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- M3 FAB -->
+    <button
+      onclick="showSecretMessage()"
+      class="fixed bottom-6 right-6 md:bottom-8 md:right-8 bg-m3-primary text-m3-onPrimary w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-[28px] shadow-m3-2 hover:shadow-lg hover:-translate-y-1 active:scale-95 transition-all flex items-center justify-center z-40 group"
+    >
+      <span
+        class="material-symbols-rounded text-3xl md:text-4xl group-hover:scale-110 transition-transform duration-300"
+        >mail</span
+      >
+    </button>
+
+    <!-- Dialog / Modal M3 -->
+    <div
+      id="secret-dialog"
+      class="fixed inset-0 bg-m3-onSurface/40 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300"
+    >
+      <div
+        class="bg-m3-surfaceContainerLow rounded-[32px] w-full max-w-lg p-8 shadow-2xl transform scale-95 transition-transform duration-300 relative"
+      >
+        <div
+          class="absolute -top-10 left-1/2 -translate-x-1/2 bg-m3-surface p-2 rounded-full shadow-sm"
+        >
+          <div
+            class="bg-m3-primaryContainer w-16 h-16 rounded-full flex items-center justify-center"
+          >
+            <span
+              class="material-symbols-rounded text-m3-primary text-3xl animate-pulse"
+              >favorite</span
+            >
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <h3
+            class="font-display text-3xl font-semibold text-center text-m3-onSurface mb-6"
+          >
+            Para mi amor
+          </h3>
+          <p
+            class="text-m3-onSurfaceVariant text-center leading-relaxed text-lg mb-8 italic"
+          >
+            "Ushuaia es conocida como el fin del mundo, pero para mí, cada paso
+            a su lado es el principio de todo lo bueno. Confíe en mí, respire
+            profundo y descanse su mente en mis brazos. El futuro es nuestro."
+          </p>
+          <div class="flex justify-center">
+            <button
+              onclick="closeSecretMessage()"
+              class="bg-m3-primary text-m3-onPrimary font-medium px-8 py-3 rounded-full hover:shadow-m3-1 hover:bg-m3-primary/90 active:scale-95 transition-all w-full sm:w-auto text-lg"
+            >
+              Yo también le amo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visor de Imagen a Pantalla Completa (Lightbox) -->
+    <div
+      id="lightbox-modal"
+      class="fixed inset-0 bg-black/95 backdrop-blur-md z-[200] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300"
+    >
+      <button
+        onclick="closeLightbox()"
+        class="absolute top-6 right-6 md:top-8 md:right-8 w-12 h-12 bg-white/10 hover:bg-white/25 text-white rounded-full flex items-center justify-center backdrop-blur-sm transition-all z-50"
+      >
+        <span class="material-symbols-rounded text-3xl">close</span>
+      </button>
+      <div
+        class="relative w-full max-w-6xl h-full flex justify-center items-center"
+      >
+        <img
+          id="lightbox-img"
+          src=""
+          alt="Vista ampliada"
+          class="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl transform scale-95 transition-transform duration-300"
+        />
+      </div>
+    </div>
+
+    <script>
+      // --- 1. CONFIGURACIÓN DE SECCIONES Y AUDIOS ---
+      // Relación entre las secciones y los IDs de audio
+      const sectionAudioIds = [
+        "audio-intro", // Sección 0
+        "audio-dominicana", // Sección 1
+        "audio-sanandres", // Sección 2
+        "audio-ushuaia", // Sección 3
+        "audio-compromiso", // Sección 4
+      ];
+
+      // Detiene todas las canciones
+      function stopAllAudios() {
+        sectionAudioIds.forEach((id) => {
+          const audio = document.getElementById(id);
+          if (audio) {
+            audio.pause();
+            audio.currentTime = 0; // Reinicia la canción
+          }
+        });
+
+        // También pausamos el video si se está reproduciendo
+        const video = document.getElementById("video-compromiso");
+        if (video) {
+          video.pause();
+        }
+      }
+
+      // --- 2. LÓGICA DE NAVEGACIÓN ENTRE SECCIONES ---
+
+      function startJourney() {
+        // Oculta la pantalla de bienvenida
+        const welcome = document.getElementById("welcome-screen");
+        welcome.classList.add("opacity-0");
+        setTimeout(() => {
+          welcome.classList.add("hidden");
+        }, 700);
+
+        // Inicia la música de la primera sección (Intro)
+        const firstAudio = document.getElementById("audio-intro");
+        if (firstAudio) {
+          firstAudio
+            .play()
+            .catch((e) => console.log("Audio no encontrado o bloqueado", e));
+        }
+      }
+
+      window.goToSection = function (sectionIndex) {
+        // 1. Ocultar todas las secciones
+        const sections = document.querySelectorAll(".page-section");
+        sections.forEach((sec) => {
+          sec.classList.remove("active");
+          sec.classList.remove("animate-fade-simple"); // Resetea animación
+        });
+
+        // 2. Mostrar la nueva sección con animación
+        const targetSection = document.getElementById(
+          `section-${sectionIndex}`,
+        );
+        if (targetSection) {
+          targetSection.classList.add("active");
+          targetSection.classList.add("animate-fade-simple");
+          // Asegura que la nueva sección inicie scrolleada desde arriba
+          targetSection.scrollTop = 0;
+        }
+
+        // 3. Cambiar la música
+        stopAllAudios();
+        const nextAudioId = sectionAudioIds[sectionIndex];
+        const nextAudio = document.getElementById(nextAudioId);
+        if (nextAudio) {
+          // El try-catch evita errores en consola si no has puesto los mp3 aún
+          nextAudio
+            .play()
+            .catch((e) =>
+              console.log(`Audio ${nextAudioId} no encontrado.`, e),
+            );
+        }
+
+        if (sectionIndex === 4) {
+          // Reproducir el video de compromiso si estamos en la sección 4
+          const video = document.getElementById("video-compromiso");
+          if (video) {
+            video
+              .play()
+              .catch((e) => console.log("Video no encontrado o bloqueado", e));
+          }
+        }
+      };
+
+      // --- 3. LÓGICA DE LA GALERÍA DE FOTOS LOCAL ---
+      const destinations = [
+        { id: "dominicana", folder: "dominicana" },
+        { id: "san_andres", folder: "san_andres" },
+        { id: "ushuaia", folder: "ushuaia" },
+      ];
+
+      function loadAllGalleries() {
+        destinations.forEach((dest) => {
+          const galleryGrid = document.getElementById(`gallery-${dest.id}`);
+          if (!galleryGrid) return;
+
+          for (let i = 1; i <= 50; i++) {
+            const wrapper = document.createElement("div");
+            // Agregamos cursor-pointer para que el mouse cambie a una "manito"
+            wrapper.className =
+              "image-card aspect-[4/5] rounded-m3 overflow-hidden bg-m3-surfaceVariant relative group shadow-sm hover:shadow-md transition-all hidden cursor-pointer";
+
+            const img = document.createElement("img");
+            img.className =
+              "w-full h-full object-cover transition-transform duration-700 group-hover:scale-110";
+            img.alt = `Recuerdo de ${dest.id.replace("_", " ")} ${i}`;
+
+            // Si la imagen CARGA (existe)
+            img.onload = function () {
+              wrapper.classList.remove("hidden");
+              wrapper.classList.add("animate-fade-in");
+              wrapper.style.animationDelay = `${(i % 5) * 100}ms`;
+            };
+
+            // Si la imagen NO EXISTE (se la salta y la elimina)
+            img.onerror = function () {
+              wrapper.remove();
+            };
+
+            img.src = `img/${dest.folder}/${i}.jpg`;
+
+            const overlay = document.createElement("div");
+            overlay.className =
+              "absolute inset-0 bg-gradient-to-t from-m3-onSurface/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4 pointer-events-none";
+
+            const icon = document.createElement("span");
+            icon.className =
+              "material-symbols-rounded text-white drop-shadow-md";
+            icon.innerText = "zoom_in"; // Cambiamos el icono a una lupa
+
+            overlay.appendChild(icon);
+            wrapper.appendChild(img);
+            wrapper.appendChild(overlay);
+
+            // Evento para abrir el Lightbox al hacer clic en la foto
+            wrapper.onclick = () => openLightbox(img.src);
+
+            galleryGrid.appendChild(wrapper);
+          }
+        });
+      }
+
+      // --- 4. LÓGICA DEL MENSAJE SECRETO (FAB) ---
+      const dialog = document.getElementById("secret-dialog");
+      const dialogContent = dialog.querySelector("div");
+
+      window.showSecretMessage = function () {
+        dialog.classList.remove("hidden");
+        void dialog.offsetWidth;
+        dialog.classList.remove("opacity-0");
+        dialogContent.classList.remove("scale-95");
+        dialogContent.classList.add("scale-100");
+      };
+
+      window.closeSecretMessage = function () {
+        dialog.classList.add("opacity-0");
+        dialogContent.classList.remove("scale-100");
+        dialogContent.classList.add("scale-95");
+
+        setTimeout(() => {
+          dialog.classList.add("hidden");
+        }, 300);
+      };
+
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) {
+          window.closeSecretMessage();
+        }
+      });
+
+      // --- 5. LÓGICA DEL VISOR DE IMÁGENES (LIGHTBOX) ---
+      const lightboxModal = document.getElementById("lightbox-modal");
+      const lightboxImg = document.getElementById("lightbox-img");
+
+      window.openLightbox = function (imageSrc) {
+        lightboxImg.src = imageSrc;
+        lightboxModal.classList.remove("hidden");
+        // Forzamos el reflow para que la animación de opacidad funcione
+        void lightboxModal.offsetWidth;
+        lightboxModal.classList.remove("opacity-0");
+        lightboxImg.classList.remove("scale-95");
+        lightboxImg.classList.add("scale-100");
+      };
+
+      window.closeLightbox = function () {
+        lightboxModal.classList.add("opacity-0");
+        lightboxImg.classList.remove("scale-100");
+        lightboxImg.classList.add("scale-95");
+
+        // Esperamos a que termine la transición para ocultarlo
+        setTimeout(() => {
+          lightboxModal.classList.add("hidden");
+          lightboxImg.src = ""; // Limpiamos la fuente
+        }, 300);
+      };
+
+      // Permitir cerrar haciendo clic en el fondo negro
+      lightboxModal.addEventListener("click", function (e) {
+        if (
+          e.target === lightboxModal ||
+          e.target.parentElement === lightboxModal
+        ) {
+          window.closeLightbox();
+        }
+      });
+
+      // Iniciar
+      window.onload = () => {
+        loadAllGalleries();
+      };
+    </script>
+  </body>
+</html>
